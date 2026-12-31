@@ -769,7 +769,8 @@ Private Sub CreateResultWorksheets(ByVal PLI_Switch As String)
     ' If either worksheet already exists, ask whether to replace them
     If financialExists Or screeningExists Then
         answer = MsgBox( _
-            "「可比較公司財務資料」或「可比較公司篩選過程」工作表已存在。" & _
+            Osiris_Review_Constant.FINANCIAL_DATA_SHEET & "或" & _
+            Osiris_Review_Constant.SCREENING_PROCESS_SHEET & "工作表已存在!" & _
             vbCrLf & vbCrLf & _
             "是否刪除既有工作表並重新建立？", _
             vbQuestion + vbYesNo, _
@@ -803,6 +804,10 @@ Private Sub CreateResultWorksheets(ByVal PLI_Switch As String)
     ws.Name = Osiris_Review_Constant.SCREENING_PROCESS_SHEET
     ' populate contents to Osiris_Review_Constant.SCREENING_PROCESS_SHEET
     Call populateScreeningProcess(targetWb.Worksheets(Osiris_Review_Constant.SCREENING_SHEET), ws)
+    answer = MsgBox(Osiris_Review_Constant.FINANCIAL_DATA_SHEET & " 及 " & _
+             Osiris_Review_Constant.SCREENING_PROCESS_SHEET & " 工作頁建立完成!", _
+             vbOKOnly, "可比較公司篩選過程摘要")
+    
 End Sub
 '
 ' Description: Fill screening process contents to '可比較公司篩選過程'
