@@ -1,6 +1,6 @@
 VERSION 5.00
 Begin {C62A69F0-16DC-11CE-9E98-00AA00574A4F} PLIDetailsForm 
-   Caption         =   "Osiris ¥i¤ñ¸û¤½¥q¿z¿ï¤u¨ã (¶®³Õ·|­p®v¨Æ°È©Ò)"
+   Caption         =   "Osiris å¯æ¯”è¼ƒå…¬å¸ç¯©é¸å·¥å…· (é›…åšæœƒè¨ˆå¸«äº‹å‹™æ‰€)"
    ClientHeight    =   10530
    ClientLeft      =   105
    ClientTop       =   450
@@ -16,12 +16,14 @@ Attribute VB_Exposed = False
 '
 '   Description: A UserForm supporting Osiris result screening; Primary progam dealing with Osiris data screening
 '
-'   Date: 2026/8/21
+'   Date: 2026/12/29
 '   Author: maoyi.fan@yapro.com.tw
-'   Ver.: 0.1n
+'   Ver.: 0.1o
 '   Revision History:
-'       - 2026/8/21, 0.1n: Supported generation of '¥i¤ñ¸û¤½¥q¿z¿ï¹Lµ{' worksheet
-'       - 2026/8/13, 0.1m: Supported generation of '¥i¤ñ¸û¤½¥q°]°È¸ê®Æ' worksheet
+'       - 2026/12/29,0.1o: Error fix of removing OK rows when generating 'å¯æ¯”è¼ƒå…¬å¸ç¯©é¸éç¨‹' worksheet, and
+'                          constructed screening result statistics table
+'       - 2026/8/21, 0.1n: Supported generation of 'å¯æ¯”è¼ƒå…¬å¸ç¯©é¸éç¨‹' worksheet
+'       - 2026/8/13, 0.1m: Supported generation of 'å¯æ¯”è¼ƒå…¬å¸è²¡å‹™è³‡æ–™' worksheet
 '       - 2024/9/5,  0.1k: Added column header of extra columns in worksheets "Screening_Worksheet", "PLI_Screening"
 '       - 2024/8/10, 0.1j: Navigation among different companies according to the selected comparable status
 '       - 2024/6/15, 0.1h: Adjusted constant arrangement to accommodate dual operation conditions
@@ -31,7 +33,7 @@ Attribute VB_Exposed = False
 '       - 2024/4/23, 0.1e: Presets Comparable worksheet to support PLI calculation based on comparable flag
 '                          vlookup formula;
 '                          Update UserFrame with PLI updates
-'                          Supports reload of original company records from "¦Cªí (2)"
+'                          Supports reload of original company records from "åˆ—è¡¨ (2)"
 '       - 2024/4/18, 0.1d: add ensurePLIWorksheetExists
 '       - 2024/4/17, 0.1c: Add comment text box; save edited and review status back to Screening_Worksheet
 '       - 2024/4/12, 0.1b: Add NCP support by abstracting the data search and display by PLI
@@ -75,11 +77,11 @@ Sub comparableReview(PLI_Switch As String)
     '
     currentSheetName = ActiveSheet.Name
     If currentSheetName <> Osiris_Review_Constant.SCREENING_SHEET Then
-        userChoice = MsgBox("½Ğ½T©w¦bScreeing_Worksheet¤u§@­¶¤W¾Ş§@!", vbOKOnly)
+        userChoice = MsgBox("è«‹ç¢ºå®šåœ¨Screeing_Worksheetå·¥ä½œé ä¸Šæ“ä½œ!", vbOKOnly)
         End
     End If
     
-    userChoice = MsgBox("±q²Ä¤@µ§¥¼¹LÂo¸ê®Æ¶}©l?", vbYesNo + vbQuestion, "¿ï¨ú¹LÂo¸ê®Æ")
+    userChoice = MsgBox("å¾ç¬¬ä¸€ç­†æœªéæ¿¾è³‡æ–™é–‹å§‹?", vbYesNo + vbQuestion, "é¸å–éæ¿¾è³‡æ–™")
     If userChoice = vbYes Then
         unscreenedRow = Osiris_Review_Gadgets.findFirstUnscreenRecord()
         If unscreenedRow <> 0 Then ' Skip jumping to the first unscreened row
@@ -102,7 +104,7 @@ Sub comparableReview(PLI_Switch As String)
     
 End Sub
 '
-' Description: Preset the columns additional to ¦Cªí(2)
+' Description: Preset the columns additional to åˆ—è¡¨(2)
 '
 '
 Sub presetScreeningWorksheet(ByVal pathToWorkbookLastYear As String, ByVal companyColLastYear As String, _
@@ -160,7 +162,7 @@ Sub presetScreeningWorksheet(ByVal pathToWorkbookLastYear As String, ByVal compa
         companyColLastYear = "" Or _
         comparableColLastYear = "" Or _
         reviewCommentColLastYear = "" Then
-        msgResponse = MsgBox("¥h¦~¥i¤ñ¸û¤½¥q¿z¿ï¸ê®Æ©|¥¼³]©w!", vbOKOnly, "¥h¦~¥i¤ñ¸û¤½¥q¸ê®Æ")
+        msgResponse = MsgBox("å»å¹´å¯æ¯”è¼ƒå…¬å¸ç¯©é¸è³‡æ–™å°šæœªè¨­å®š!", vbOKOnly, "å»å¹´å¯æ¯”è¼ƒå…¬å¸è³‡æ–™")
         Set targetRange = Nothing
         Exit Sub
     Else
@@ -205,7 +207,7 @@ Sub presetScreeningWorksheet(ByVal pathToWorkbookLastYear As String, ByVal compa
     Set targetRange = Nothing
 End Sub
 '
-' Description: Ensure the Screening_Worksheet exists by copying Osiris_Review_Constant.MASTER_SHEET, ¦Cªí (2),
+' Description: Ensure the Screening_Worksheet exists by copying Osiris_Review_Constant.MASTER_SHEET, åˆ—è¡¨ (2),
 '              if it doesn't and set the the first record as the selected target;
 '
 ' Coding Date: 2024/9/5
@@ -226,7 +228,7 @@ Sub ensureScreeningWorksheetExists()
     If Common_Utilities.worksheetExists(Osiris_Review_Constant.SCREENING_SHEET) Then
         Debug.Print "Screening worksheet, " & Osiris_Review_Constant.SCREENING_SHEET & " exists!"
     Else
-        ' Create the Screening worksheet by copying ¦Cªí (2) and placing it right after ¦Cªí (2)
+        ' Create the Screening worksheet by copying åˆ—è¡¨ (2) and placing it right after åˆ—è¡¨ (2)
         ' if Screening_Worksheet does not exist
         Sheets(Osiris_Review_Constant.MASTER_SHEET).Copy After:=Sheets(Osiris_Review_Constant.MASTER_SHEET)
         worksheetIndex = Sheets(Osiris_Review_Constant.MASTER_SHEET).Index
@@ -545,22 +547,22 @@ Private Sub cbConfirm_Click()
     comparableCategory = Me.cboxComparableState.Value
     rejectionReason = Me.cboxRejectionReason.Value
     comparableBusinessDescription = Me.tbBusinessDescription
-    msgbox_prompt = companyUnderReview & " ¤ÀÃş¬° " & comparableCategory
+    msgbox_prompt = companyUnderReview & " åˆ†é¡ç‚º " & comparableCategory
     If comparableCategory = Osiris_Review_Constant.CONST_COMPARABLE_STATE_NG Then
-    ' ¥i¤ñ¸û¤½¥q§P©w: ¤£¾A¥Î
+    ' å¯æ¯”è¼ƒå…¬å¸åˆ¤å®š: ä¸é©ç”¨
         If rejectionReason = "" Then
-            msgbox_prompt = msgbox_prompt & vbNewLine & "©Úµ´²z¥Ñ¤£±o¬°ªÅ¥Õ!"
+            msgbox_prompt = msgbox_prompt & vbNewLine & "æ‹’çµ•ç†ç”±ä¸å¾—ç‚ºç©ºç™½!"
             MsgBox msgbox_prompt, vbCritical
         Else
-            msgbox_prompt = msgbox_prompt & vbNewLine & "©Úµ´²z¥Ñ: " & rejectionReason
+            msgbox_prompt = msgbox_prompt & vbNewLine & "æ‹’çµ•ç†ç”±: " & rejectionReason
             msgbox_result = MsgBox(msgbox_prompt, vbYesNo Or vbInformation)
             If msgbox_result = vbYes Then
                 updateScreeningWorksheet = True
             End If
         End If
     ElseIf comparableCategory = Osiris_Review_Constant.CONST_COMPARABLE_STATE_OK Then
-    ' ¥i¤ñ¸û¤½¥q§P©w: ¥i¤ñ¸û¤½¥q
-        msgbox_prompt = msgbox_prompt & vbNewLine & "¤½¥q´y­z: " & comparableBusinessDescription
+    ' å¯æ¯”è¼ƒå…¬å¸åˆ¤å®š: å¯æ¯”è¼ƒå…¬å¸
+        msgbox_prompt = msgbox_prompt & vbNewLine & "å…¬å¸æè¿°: " & comparableBusinessDescription
         msgbox_result = MsgBox(msgbox_prompt, vbYesNo Or vbInformation)
         If msgbox_result = vbYes Then
             updateScreeningWorksheet = True
@@ -569,20 +571,20 @@ Private Sub cbConfirm_Click()
             End If
         End If
     ElseIf comparableCategory = Osiris_Review_Constant.CONST_COMPARABLE_STATE_CONDITION Then
-    ' ¥i¤ñ¸û¤½¥q§P©w: ±ø¥ó©Ê¡B»İ¦A¦¸§P©w
+    ' å¯æ¯”è¼ƒå…¬å¸åˆ¤å®š: æ¢ä»¶æ€§ã€éœ€å†æ¬¡åˆ¤å®š
         If rejectionReason = "" Then
-            msgbox_prompt = msgbox_prompt & vbNewLine & "±ø¥ó²z¥Ñ¤£±o¬°ªÅ¥Õ!"
+            msgbox_prompt = msgbox_prompt & vbNewLine & "æ¢ä»¶ç†ç”±ä¸å¾—ç‚ºç©ºç™½!"
             MsgBox msgbox_prompt, vbCritical
         Else
-            msgbox_prompt = msgbox_prompt & vbNewLine & "±ø¥ó©Ê±µ¨ü²z¥Ñ: " & rejectionReason
+            msgbox_prompt = msgbox_prompt & vbNewLine & "æ¢ä»¶æ€§æ¥å—ç†ç”±: " & rejectionReason
             msgbox_result = MsgBox(msgbox_prompt, vbYesNo Or vbInformation)
             If msgbox_result = vbYes Then
                 updateScreeningWorksheet = True
             End If
         End If
     ElseIf comparableCategory = Osiris_Review_Constant.CONST_COMPARABLE_STATE_TBD Then
-    ' ¥i¤ñ¸û¤½¥q§P©w: ¼È®É²¤¹L
-        msgbox_prompt = msgbox_prompt & vbNewLine & "ÂIÀ»¤W¤@µ§©Î¤U¤@µ§«ö¶s¡AÄ~Äò¹LÂo!"
+    ' å¯æ¯”è¼ƒå…¬å¸åˆ¤å®š: æš«æ™‚ç•¥é
+        msgbox_prompt = msgbox_prompt & vbNewLine & "é»æ“Šä¸Šä¸€ç­†æˆ–ä¸‹ä¸€ç­†æŒ‰éˆ•ï¼Œç¹¼çºŒéæ¿¾!"
         MsgBox msgbox_prompt, vbInformation
     End If
     
@@ -690,7 +692,7 @@ End Sub
 
 '
 ' Description: Move to the next record for new review. Extended 'Next' to various criteria
-' ToDo's: Add a new functionality to create ¥i¤ñ¸û¤½¥q°]°È¸ê®Æ and ¥i¤ñ¸û¤½¥q¿z¿ï¹Lµ{ worksheets
+' ToDo's: Add a new functionality to create å¯æ¯”è¼ƒå…¬å¸è²¡å‹™è³‡æ–™ and å¯æ¯”è¼ƒå…¬å¸ç¯©é¸éç¨‹ worksheets
 ' Code Date: 2024/8/10
 '
 Private Sub cbNext_Click()
@@ -710,10 +712,10 @@ Private Sub cbNext_Click()
     Debug.Print "New Current row: " & nextRow & " PLI Switch: " & PLISwitch
     If nextRow > maxRow Then
         answer = MsgBox( _
-            "¤w¨ì¹F³Ì«á¤@µ§¥i¤ñ¸û¤½¥q¡C" & vbCrLf & _
-            "¬O§_«Ø¥ß¡u¥i¤ñ¸û¤½¥q°]°È¸ê®Æ¡v¤Î¡u¥i¤ñ¸û¤½¥q¿z¿ï¹Lµ{¡v¤u§@ªí¡H", _
+            "å·²åˆ°é”æœ€å¾Œä¸€ç­†å¯æ¯”è¼ƒå…¬å¸ã€‚" & vbCrLf & _
+            "æ˜¯å¦å»ºç«‹ã€Œå¯æ¯”è¼ƒå…¬å¸è²¡å‹™è³‡æ–™ã€åŠã€Œå¯æ¯”è¼ƒå…¬å¸ç¯©é¸éç¨‹ã€å·¥ä½œè¡¨ï¼Ÿ", _
             vbQuestion + vbYesNo, _
-            "¥i¤ñ¸û¤½¥q¿z¿ï§¹¦¨")
+            "å¯æ¯”è¼ƒå…¬å¸ç¯©é¸å®Œæˆ")
         If answer = vbYes Then
             Set originalSheet = ActiveSheet
             CreateResultWorksheets (PLISwitch)
@@ -727,7 +729,7 @@ Private Sub cbNext_Click()
     End If
 End Sub
 '
-' Description: Create two results worksheets, ¥i¤ñ¸û¤½¥q°]°È¸ê®Æ and ¥i¤ñ¸û¤½¥q¿z¿ï¹Lµ{, after the review of
+' Description: Create two results worksheets, å¯æ¯”è¼ƒå…¬å¸è²¡å‹™è³‡æ–™ and å¯æ¯”è¼ƒå…¬å¸ç¯©é¸éç¨‹, after the review of
 '              potential comparables is done
 ' Code Date: 2026/8/11
 ' Status: worked with ChatGPT
@@ -753,9 +755,9 @@ Private Sub CreateResultWorksheets(ByVal PLI_Switch As String)
             Set anchorWs = targetWb.Worksheets( _
                 Osiris_Review_Constant.NCP_COMPARABLE_SHEET)
         Case Else
-            MsgBox "µLªk§PÂ_ PLI Ãş«¬¡AµLªk«Ø¥ßµ²ªG¤u§@ªí¡C", _
+            MsgBox "ç„¡æ³•åˆ¤æ–· PLI é¡å‹ï¼Œç„¡æ³•å»ºç«‹çµæœå·¥ä½œè¡¨ã€‚", _
                    vbExclamation, _
-                   "¿ù»~"
+                   "éŒ¯èª¤"
             Exit Sub
     End Select
     ' Check whether the result worksheets already exist
@@ -767,11 +769,11 @@ Private Sub CreateResultWorksheets(ByVal PLI_Switch As String)
     ' If either worksheet already exists, ask whether to replace them
     If financialExists Or screeningExists Then
         answer = MsgBox( _
-            "¡u¥i¤ñ¸û¤½¥q°]°È¸ê®Æ¡v©Î¡u¥i¤ñ¸û¤½¥q¿z¿ï¹Lµ{¡v¤u§@ªí¤w¦s¦b¡C" & _
+            "ã€Œå¯æ¯”è¼ƒå…¬å¸è²¡å‹™è³‡æ–™ã€æˆ–ã€Œå¯æ¯”è¼ƒå…¬å¸ç¯©é¸éç¨‹ã€å·¥ä½œè¡¨å·²å­˜åœ¨ã€‚" & _
             vbCrLf & vbCrLf & _
-            "¬O§_§R°£¬J¦³¤u§@ªí¨Ã­«·s«Ø¥ß¡H", _
+            "æ˜¯å¦åˆªé™¤æ—¢æœ‰å·¥ä½œè¡¨ä¸¦é‡æ–°å»ºç«‹ï¼Ÿ", _
             vbQuestion + vbYesNo, _
-            "¤u§@ªí¤w¦s¦b")
+            "å·¥ä½œè¡¨å·²å­˜åœ¨")
         If answer = vbNo Then
             Exit Sub
         End If
@@ -787,25 +789,27 @@ Private Sub CreateResultWorksheets(ByVal PLI_Switch As String)
         End If
         Application.DisplayAlerts = True
     End If
-    ' Create "¥i¤ñ¸û¤½¥q°]°È¸ê®Æ" immediately after the anchor sheet
+    '
+    ' Create "å¯æ¯”è¼ƒå…¬å¸è²¡å‹™è³‡æ–™" immediately after the anchor sheet
+    '
     Set ws = targetWb.Worksheets.Add(After:=anchorWs)
     ws.Name = Osiris_Review_Constant.FINANCIAL_DATA_SHEET
     ' populate contents to Osiris_Review_Constant.FINANCIAL_DATA_SHEET
     Call populateComparableFinancialData(anchorWs, ws)
-    
-    ' Create "¥i¤ñ¸û¤½¥q¿z¿ï¹Lµ{" immediately after the financial data sheet
+    '
+    ' Create "å¯æ¯”è¼ƒå…¬å¸ç¯©é¸éç¨‹" immediately after the financial data sheet
+    '
     Set ws = targetWb.Worksheets.Add(After:=ws)
     ws.Name = Osiris_Review_Constant.SCREENING_PROCESS_SHEET
     ' populate contents to Osiris_Review_Constant.SCREENING_PROCESS_SHEET
     Call populateScreeningProcess(targetWb.Worksheets(Osiris_Review_Constant.SCREENING_SHEET), ws)
 End Sub
 '
-' Description: Fill screening process contents to '¥i¤ñ¸û¤½¥q¿z¿ï¹Lµ{'
+' Description: Fill screening process contents to 'å¯æ¯”è¼ƒå…¬å¸ç¯©é¸éç¨‹'
 ' Parameters:
 '       sourceWs: Osiris_Review_Constant.SCREENING_SHEET, i.e. Screening_Worksheet
-'       targetWs: The newly created SCREENING_PROCESS_SHEET, i.e. ¥i¤ñ¸û¤½¥q¿z¿ï¹Lµ{'
-' Code Date: 2026/8/20
-' Status: In-progress; co-working with ChatGPT
+'       targetWs: The newly created SCREENING_PROCESS_SHEET, i.e. å¯æ¯”è¼ƒå…¬å¸ç¯©é¸éç¨‹'
+' Code Date: 2026/12/29
 '
 Private Sub populateScreeningProcess( _
     ByVal sourceWs As Worksheet, _
@@ -816,6 +820,7 @@ Private Sub populateScreeningProcess( _
     Dim sortKey, cell                           As Range
     Dim companyCol, manualReviewCol             As Long
     Dim statusCol, removedColumns               As Long
+    Dim i                                       As Long
 
     '----------------------------------------------------------
     ' 1. Copy Screening_Worksheet to the target worksheet
@@ -841,15 +846,21 @@ Private Sub populateScreeningProcess( _
         Field:=statusCol - dataRange.Column + 1, _
         Criteria1:="OK"
     On Error Resume Next
-    Set deleteRange = dataRange.Offset(1, 0) _
-                              .Resize(dataRange.Rows.Count - 1) _
-                              .SpecialCells(xlCellTypeVisible)
+    
+    Set deleteRange = targetWs.Range( _
+                            targetWs.Cells(3, statusCol), _
+                            targetWs.Cells(lastRow, statusCol)) _
+                            .SpecialCells(xlCellTypeVisible)
+                            
     On Error GoTo 0
     '----------------------------------------------------------
-    ' 4. Delete all Status = "OK" rows
+    ' 4. Delete all Status = "OK" rows from the end
+    '    to avoid row shifting problem
     '----------------------------------------------------------
     If Not deleteRange Is Nothing Then
-        deleteRange.EntireRow.Delete
+        For i = deleteRange.Areas.Count To 1 Step -1
+            deleteRange.Areas(i).EntireRow.Delete
+        Next i
     End If
     ' Remove AutoFilter immediately after it has served its purpose
     If targetWs.AutoFilterMode Then
@@ -965,11 +976,11 @@ Private Sub PopulateManualReviewSummary( _
     Dim cell                As Range
     Dim key                 As Variant
     Dim summaryRow, row     As Long
-    Dim row                 As Long
 
     Set dict = CreateObject("Scripting.Dictionary")
     '----------------------------------------------------------
-    ' Collect the different Manual Review categories
+    ' Collect the different Manual Review categories and build
+    ' a dictionary of rejection reason vs. number of companies
     '----------------------------------------------------------
     For Each cell In targetWs.Range( _
                         targetWs.Cells(3, manualReviewCol), _
@@ -990,15 +1001,21 @@ Private Sub PopulateManualReviewSummary( _
     '----------------------------------------------------------
     summaryRow = lastRow + 3
     ' Header of the summary table
-    targetWs.Cells(summaryRow, manualReviewCol).Value = "Manual Review Summary"
+    targetWs.Cells(summaryRow, manualReviewCol).Value = "ç¯©é¸æ¢ä»¶"
     targetWs.Cells(summaryRow, manualReviewCol).HorizontalAlignment = xlCenter
-    ' Listing categories and counts
+    targetWs.Cells(summaryRow, manualReviewCol + 1).Value = "æ’é™¤å®¶æ•¸"
+    targetWs.Cells(summaryRow, manualReviewCol + 1).HorizontalAlignment = xlCenter
+    ' List rejection reason and number of rejected companies
     row = summaryRow + 1
     For Each key In dict.Keys
-        targetWs.Cells(row, manualReviewCol).Value = key
-        targetWs.Cells(row, manualReviewCol + 1).Value = dict(key)
+        targetWs.Cells(row, manualReviewCol).Value = Osiris_Review_Gadgets.GetRejectionReasonChinese(CStr(key))
+        ' targetWs.Cells(row, manualReviewCol + 1).Value = "'(" & CStr(dict(key)) & ")"
+        With targetWs.Cells(row, manualReviewCol + 1)
+            .NumberFormat = "@"
+            .Value = "(" & CStr(dict(key)) & ")"
+        End With
         row = row + 1
-     Next key
+    Next key
 
     '----------------------------------------------------------
     ' Format the summary
@@ -1018,20 +1035,18 @@ Private Sub PopulateManualReviewSummary( _
         .WrapText = True
     End With
 
-    ' Make the count row numeric
-    targetWs.Range( _
-        targetWs.Cells(summaryRow + 1, manualReviewCol + 1), _
-        targetWs.Cells(row - 1, manualReviewCol + 1)).NumberFormat = "0"
+    ' Make the count row text
+'    targetWs.Range( _
+'        targetWs.Cells(summaryRow + 1, manualReviewCol + 1), _
+'        targetWs.Cells(row - 1, manualReviewCol + 1)).NumberFormat = "0"
 
     ' AutoFit the summary rows
     targetWs.Rows(summaryRow & ":" & summaryRow + 1).AutoFit
 
 End Sub
-
-
 '
-' Description: Fill financial data contents to '¥i¤ñ¸û¤½¥q°]°È¸ê®Æ' worksheet
-' Code Date: 2026/8/12
+' Description: Fill financial data contents to 'å¯æ¯”è¼ƒå…¬å¸è²¡å‹™è³‡æ–™' worksheet
+' Code Date: 2026/9/3
 ' Note: co-worked with ChatGPT
 '
 Private Sub populateComparableFinancialData( _
@@ -1044,6 +1059,8 @@ Private Sub populateComparableFinancialData( _
     Dim llyCol                      As Long
     Dim companyProperCol            As Long
     Dim removedColumns              As Long
+    
+    Dim srcRange, srcCell, destCell As Range    ' 2026/9/3
     '----------------------------------------------------------
     ' 1. Copy the content of the anchor worksheet
     '----------------------------------------------------------
@@ -1052,12 +1069,28 @@ Private Sub populateComparableFinancialData( _
     ' 2. Copy PLI Ave-CY-LY-LLY header information
     '    from row 4 to row 14
     '----------------------------------------------------------
-    targetWs.Range( _
-        Osiris_Review_Constant.CONST_PLI_AVERAGE_COLUMN & "4:" & _
-        Osiris_Review_Constant.CONST_PLI_LLY_COLUMN & "4" _
-    ).Copy Destination:= _
-        targetWs.Range( _
-            Osiris_Review_Constant.CONST_PLI_AVERAGE_COLUMN & "14")
+'    targetWs.Range( _
+'        Osiris_Review_Constant.CONST_PLI_AVERAGE_COLUMN & "4:" & _
+'        Osiris_Review_Constant.CONST_PLI_LLY_COLUMN & "4" _
+'    ).Copy Destination:= _
+'        targetWs.Range( _
+'            Osiris_Review_Constant.CONST_PLI_AVERAGE_COLUMN & "14")
+'   Status: in-progress
+    Set srcRange = targetWs.Range( _
+    Osiris_Review_Constant.CONST_PLI_AVERAGE_COLUMN & "4:" & _
+    Osiris_Review_Constant.CONST_PLI_LLY_COLUMN & "4")
+    
+    For Each srcCell In srcRange
+    
+    Set destCell = targetWs.Cells(14, srcCell.Column)
+    
+    If destCell.MergeCells Then
+        destCell.MergeArea.Cells(1, 1).Value = srcCell.Value
+    Else
+        destCell.Value = srcCell.Value
+    End If
+    
+    Next srcCell
     '----------------------------------------------------------
     ' 3. Remove rows 4 ~ 13 where quartile information of all
     '    companies lists
@@ -1144,7 +1177,7 @@ Private Sub populateComparableFinancialData( _
     '----------------------------------------------------------
     companyProperCol = companyProperCol - removedColumns
     Set sortKey = targetWs.Range( _
-                    targetWs.Cells(4, companyProperCol), _
+                    targetWs.Cells(5, companyProperCol), _
                     targetWs.Cells(lastRow, companyProperCol))
     With targetWs.Sort
         .SortFields.Clear
@@ -1153,8 +1186,10 @@ Private Sub populateComparableFinancialData( _
             SortOn:=xlSortOnValues, _
             Order:=xlAscending, _
             DataOption:=xlSortNormal
-        .SetRange dataRange
-        .Header = xlYes
+        .SetRange targetWs.Range( _
+            targetWs.Cells(5, 1), _
+            targetWs.Cells(lastRow, lastCol))
+        .Header = xlNo
         .MatchCase = False
         .Orientation = xlTopToBottom
         .SortMethod = xlPinYin
@@ -1371,7 +1406,7 @@ Private Sub cbPrev_Click()
     Debug.Print "<Debug> Previous row goes to : " & prevRow
     
     If prevRow < minRow Then
-        MsgBox "¤w¨ì¹F²Ä¤@µ§¥i¤ñ¸û¤½¥q¸ê®Æ", vbExclamation
+        MsgBox "å·²åˆ°é”ç¬¬ä¸€ç­†å¯æ¯”è¼ƒå…¬å¸è³‡æ–™", vbExclamation
     Else
         With ActiveCell
             .Offset(prevRow - currRow, 0).Select

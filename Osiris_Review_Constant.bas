@@ -2,10 +2,11 @@ Attribute VB_Name = "Osiris_Review_Constant"
 '
 '   Description: A module listing Osiris data review associated constants
 '
-'   Date: 2025/4/23
+'   Date: 2026/12/31
 '   Author: maoyi.fan@yapro.com.tw
-'   Ver.: 0.1l
+'   Ver.: 0.1o
 '   Revision History:
+'       - 2026/12/31,0.1o: Added Chinese version rejection reason constants
 '       - 2025/4/23, 0.1l: Supported comparable state and review comment from last year's Screening_Worksheet
 '       - 2024/9/5,  0.1k: Unified the way to handle different report layout due to its dynamic behavior
 '       - 2024/8/17, 0.1j: Column layout changes all the time, adjust data parsing column variables based on
@@ -25,38 +26,39 @@ Option Explicit
 '
 Public Const CONST_OM_PLI                       As String = "Operating Margin"
 Public Const CONST_NCP_PLI                      As String = "Net Cost Plus"
-Public Const OM_DETAILS_SHEET                   As String = "Benchmark 1"               ' confirm this before starting any new comparables review
+Public Const OM_DETAILS_SHEET                   As String = "Benchmark Table 1"               ' confirm this before starting any new comparables review
 Public Const OM_COMPARABLE_SHEET                As String = "OM_Screening"
-Public Const NCP_DETAILS_SHEET                  As String = "Benchmark 4"               ' confirm this before starting any new comparables review
+Public Const NCP_DETAILS_SHEET                  As String = "Benchmark Table 5"               ' confirm this before starting any new comparables review
 Public Const NCP_COMPARABLE_SHEET               As String = "NCP_Screening"
-Public Const CONST_OM_PLI_LABEL                 As String = "¿Á∑~≤bßQ≤v"
-Public Const CONST_NCP_PLI_LABEL                As String = "¶®•ª§Œ¿Á∑~∂O•Œ≤bßQ≤v"
+Public Const CONST_OM_PLI_LABEL                 As String = "ÁáüÊ•≠Ê∑®Âà©Áéá"
+Public Const CONST_NCP_PLI_LABEL                As String = "ÊàêÊú¨ÂèäÁáüÊ•≠Ë≤ªÁî®Ê∑®Âà©Áéá"
 ' SCREENINT_SHEET is actually a worksheet replicating
 Public Const SCREENING_SHEET                    As String = "Screening_Worksheet"
 '
 ' Two result worksheets when the potential comparables review is done
 '
-Public Const FINANCIAL_DATA_SHEET               As String = "•i§Ò∏˚§Ω•q∞]∞»∏ÍÆ∆"
-Public Const SCREENING_PROCESS_SHEET            As String = "•i§Ò∏˚§Ω•qøzøÔπLµ{"
+Public Const FINANCIAL_DATA_SHEET               As String = "ÂèØÊØîËºÉÂÖ¨Âè∏Ë≤°ÂãôË≥áÊñô"
+Public Const SCREENING_PROCESS_SHEET            As String = "ÂèØÊØîËºÉÂÖ¨Âè∏ÁØ©ÈÅ∏ÈÅéÁ®ã"
 '
-' Layout constants associated with ¶C™Ì (2) or Screening_Worksheet
+' Layout constants associated with ÂàóË°® (2) or Screening_Worksheet
 '
-Public Const MASTER_SHEET                       As String = "¶C™Ì (2)"
+Public Const MASTER_SHEET                       As String = "ÂàóË°® (2)"  ' Sheet Name might be "Results (2)"
 Public Const CONST_BASE_RANGE                   As String = "B3"
 Public Const CONST_SCREENING_COMPANY_COLUMN     As String = "B"
 Public Const CONST_SCREENING_FIRST_DATA_ROW     As String = "3"
 Public Const CONST_IDX_COLUMN                   As String = "A"         ' IDX
 Public Const CONST_COMPANY_NAME_COLUMN          As String = "B"         ' COMPANY NAME
-Public Const CONST_TRADE_COLUMN                 As String = "E"         ' TRADE_DESCRIPTION_EN
-Public Const CONST_COMPANY_DESCRIPTION_COLUMN   As String = "G"         ' DESCRIPTION_HISTORY
-Public Const CONST_PNS_COLUMN                   As String = "F"         ' PRODUCTS_SERVICES
-Public Const CONST_COUNTRY_CODE_COLUMN          As String = "H"         ' COUNTRY_ISO_CODE
-Public Const CONST_MANUAL_REVIEW_COLUMN         As String = "K"         ' MANUAL_REVIEW, this column might be changed
+Public Const CONST_TRADE_COLUMN                 As String = "I"         ' TRADE_DESCRIPTION_EN
+Public Const CONST_COMPANY_DESCRIPTION_COLUMN   As String = "K"         ' DESCRIPTION_HISTORY
+Public Const CONST_PNS_COLUMN                   As String = "J"         ' PRODUCTS_SERVICES
+Public Const CONST_COUNTRY_CODE_COLUMN          As String = "C"         ' COUNTRY_ISO_CODE
+                                                                        ' NOTE: This has to be column 'COUNTRY_ISO_CODE' instead of column 'COUNTRY'
+Public Const CONST_MANUAL_REVIEW_COLUMN         As String = "M"         ' MANUAL_REVIEW, this column might be changed
                                                                         ' due to different selections of rejection criteria;
                                                                         ' This column stores the record classification or rejection resaon
-Public Const CONST_STATUS_COLUMN                As String = "L"         ' STATUS. This column stores if this record is a comparable or not
-Public Const CONST_COMMENT_COLUMN               As String = "M"         ' review Comments column. This column stores a general review comment
-Public Const CONST_COMPARABLE_LY_COLUMN         As String = "N"         ' Comparable last year Yes/No/NA
+Public Const CONST_STATUS_COLUMN                As String = "N"         ' STATUS. This column stores if this record is a comparable or not
+Public Const CONST_COMMENT_COLUMN               As String = "O"         ' review Comments column. This column stores a general review comment
+Public Const CONST_COMPARABLE_LY_COLUMN         As String = "P"         ' Comparable last year Yes/No/NA
 
 '
 ' STATUS_COLUMN_OFFSET stores the offset from CONST_COMPANY_NAME_COLUMN to the Status column
@@ -89,9 +91,9 @@ Public Const CONST_PLI_REJECTION_REASON_COLUMN  As String = "L"         ' Reject
 '
 Public Const CONST_BMK_AVG_YEAR_OFFSET          As Integer = 0
 
-'
+' ----------------------------------------------------------------
 ' UserForm related constants
-'
+' ----------------------------------------------------------------
 Public Const CONST_COMPARABLE_STATE_TBD         As String = "TBD"
 Public Const CONST_COMPARABLE_STATE_NG          As String = "NG"
 Public Const CONST_COMPARABLE_STATE_OK          As String = "OK"
@@ -104,13 +106,24 @@ Public Const UNICODE_FORBIDDEN                  As Integer = 8856
 Public Const UNICODE_UNKNOWN                    As Integer = 8413     'Osiris displays Unicode 8413 initially for those records
                                                                       'not banned, not checked
 
+'
+' Rejection reasons constants
+'
 Public Const RR_SIG_DIFF                        As String = "Significantly different business activities or products"
-Public Const RR_BIG_RD_EXPENSE                  As String = "Consolidated and Unconsolidated Research and Development Expense / Total Net Sales is greater than or equal to 1%"
-Public Const RR_BIG_MARKETING_EXPENSE           As String = "Consolidated and Unconsolidated Advertising Expense / Total Net Sales is greater than or equal to 1%"
+Public Const RR_BIG_RD_EXPENSE                  As String = "Consolidated and Unconsolidated Research and Development Expense / Total Net Sales is greater than or equal to 0.1%"
+Public Const RR_BIG_MARKETING_EXPENSE           As String = "Consolidated and Unconsolidated Advertising Expense / Total Net Sales is greater than or equal to 0.1%"
 Public Const RR_MISSING_DATA                    As String = "Missing Financial Data"
 Public Const RR_THREE_YEAR_LOSS                 As String = "Operating income loss for 3 years"
 Public Const RR_OTHERS                          As String = "Others"
 Public Const RR_BLANK                           As String = ""
+' Chinese translations used in the TP report body text
+Public Const RR_SIG_DIFF_CH                     As String = "ÁáüÊ•≠Ê¥ªÂãïÊàñÁî¢ÂìÅÈ°ØËëó‰∏çÂêå"
+Public Const RR_BIG_RD_EXPENSE_CH               As String = "Á†îÁ©∂ÁôºÂ±ïË≤ªÁî®Ë∂ÖÈÅéÁáüÊ•≠Êî∂ÂÖ• 0.1%"
+Public Const RR_BIG_MARKETING_EXPENSE_CH        As String = "Âª£ÂëäË°åÈä∑Ë≤ªÁî®Ë∂ÖÈÅéÁáüÊ•≠Êî∂ÂÖ• 0.1%"
+Public Const RR_MISSING_DATA_CH                 As String = "Áº∫Â∞ëË≤°ÂãôË≥áÊñô"
+Public Const RR_THREE_YEAR_LOSS_CH              As String = "ÈÄ£Á∫å‰∏âÂπ¥ËôßÊêç"
+Public Const RR_OTHERS_CH                       As String = "ÂÖ∂‰ªñ"
+
 
 '
 ' Trial code to test switch between two sets of constants
@@ -127,7 +140,7 @@ Public Const PARAM2_DEFAULT                     As Integer = 0
 Public OP_PARAM1                                As String
 Public OP_PARAM2                                As Integer
 '
-' Screening_Worksheet, ¶C™Ì (2) related layout variables
+' Screening_Worksheet, ÂàóË°® (2) related layout variables
 '
 Public STATUS_COLUMN_OFFSET                             As Integer
 Public PARAM_STATUS_COLUMN                              As String
@@ -142,7 +155,7 @@ Public SCREENING_WORKSHEET_REVIEW_COLUMN                As String
 Public SCREENING_WORKSHEET_STATUS_COLUMN                As String
 Public SCREENING_WORKSHEET_COMMENT_COLUMN               As String
 '
-' PLI, ßQºÌ≤v™Ì, related layout variables
+' PLI, Âà©ÊΩ§ÁéáË°®, related layout variables
 '
 Public PLI_SHEET_COMPANY_COLUMN                         As String
 Public PLI_SHEET_BASE_RANGE                             As String
@@ -166,9 +179,9 @@ Public BMK_COMPARABLE_OFFSET                            As Integer
 ' Description: Configure operation/layout parameters according to the number of screening criteria
 ' Keyboard Shortcut:
 ' Arguments
-'     sw: SINGLE_EXCLUSION_CRITERIA ≥Ê§@±∆∞£±¯•Û≥¯™ÌÆÊ¶°∞t∏m
-'         DUAL_EXCLUSION_CRITERIA ¬˘≠´±∆∞£±¯•Û≥¯™ÌÆÊ¶°∞t∏m
-'         DEFAULT_COLUMN_LAYOUT or others πw≥]≥¯™ÌÆÊ¶°∞t∏m°AÆ⁄æ⁄§W≠z Screening_Worksheet ©Œ¨O Benchmark ÆÊ¶°∞t∏m
+'     sw: SINGLE_EXCLUSION_CRITERIA ÂñÆ‰∏ÄÊéíÈô§Ê¢ù‰ª∂Â†±Ë°®Ê†ºÂºèÈÖçÁΩÆ
+'         DUAL_EXCLUSION_CRITERIA ÈõôÈáçÊéíÈô§Ê¢ù‰ª∂Â†±Ë°®Ê†ºÂºèÈÖçÁΩÆ
+'         DEFAULT_COLUMN_LAYOUT or others È†êË®≠Â†±Ë°®Ê†ºÂºèÈÖçÁΩÆÔºåÊ†πÊìö‰∏äËø∞ Screening_Worksheet ÊàñÊòØ Benchmark Ê†ºÂºèÈÖçÁΩÆ
 '
 Public Sub configOpParam(sw As Integer)
     '

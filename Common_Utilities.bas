@@ -293,7 +293,7 @@ End Function
 '
 Sub testSplitFullpathName()
     Dim fullPathName    As String
-    fullPathName = "C:\Users\Maoyi Fan\¶®³Õ·|­p®v¨Æ°È©Ò\Ivy Chiang - maoyi_ivy\¤@Äõ©ÔÄÑ\112¦~«×\¥i¤ñ¸û¤½¥q¸ê®Æ\¤@Äõ_2023_­«¶]_¼s§i¬ãµo1%_working-v2.xlsx"
+    fullPathName = "C:\Users\Maoyi Fan\é›…åšæœƒè¨ˆå¸«äº‹å‹™æ‰€\Ivy Chiang - maoyi_ivy\ä¸€è˜­æ‹‰éºµ\112å¹´åº¦\å¯æ¯”è¼ƒå…¬å¸è³‡æ–™\ä¸€è˜­_2023_é‡è·‘_å»£å‘Šç ”ç™¼1%_working-v2.xlsx"
     
     Debug.Print "Directory name: " & getDirectory(fullPathName)
     Debug.Print "File name: " & getFileName(fullPathName)

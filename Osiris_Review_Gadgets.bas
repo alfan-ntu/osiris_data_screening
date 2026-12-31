@@ -2,11 +2,12 @@ Attribute VB_Name = "Osiris_Review_Gadgets"
 '
 '   Description: A module containing Osiris data review associated gadgets
 '
-'   Date: 2026/8/13
+'   Date: 2026/12/30
 '   Author: maoyi.fan@yapro.com.tw
-'   Ver.: 0.1m
+'   Ver.: 0.1o
 '   Revision History:
-'       - 2026/8/13, 0.1m: Added new gadget 'DoFinancialDataQuartile' supporting generating '•i§Ò∏˚§Ω•q∞]∞»∏ÍÆ∆' worksheet
+'       - 2026/12/30,0.1o: Added new function 'GetRejectionReasonChinese' to compose "ÁØ©ÈÅ∏ÁµêÊûúÁµ±Ë®àË°®"
+'       - 2026/8/13, 0.1m: Added new gadget 'DoFinancialDataQuartile' supporting generating 'ÂèØÊØîËºÉÂÖ¨Âè∏Ë≤°ÂãôË≥áÊñô' worksheet
 '       - 2024/6/16, 0.1i: Adjusted record 'Status' related process due to inconsistent report format
 '       - 2024/6/15, 0.1h: Adjusted constant arrangement to accommodate dual operation conditions
 '       - 2024/6/13, 0.1g: Fixed the issue jumping to the first unscreened record when all records have been screened
@@ -28,7 +29,7 @@ Attribute VB_Name = "Osiris_Review_Gadgets"
 '        5. Function FindMinimumRow(ByVal targetRange As Range) As Long: Self-explanatory
 '        6. Function FindMaximumRow(ByVal targetRange As Range) As Long: Self-explanatory
 '        7. Function ReturnStateLabel(ByVal comparableState As String) As String: Special case handling of the non-ASCII symbols in Osiris's report
-'        8. Function PLILabelToSwitch(PLILabel As String) As String: Conversion from "¿Á∑~≤bßQ≤v"/"¶®•ª§Œ¿Á∑~∂O•Œ≤bßQ≤v" to "Operating Margin"/"Net Cost Plus"
+'        8. Function PLILabelToSwitch(PLILabel As String) As String: Conversion from "ÁáüÊ•≠Ê∑®Âà©Áéá"/"ÊàêÊú¨ÂèäÁáüÊ•≠Ë≤ªÁî®Ê∑®Âà©Áéá" to "Operating Margin"/"Net Cost Plus"
 '        9. Public Function CleanMessyString(ByVal Str As String) As String: Remove non-printable characters from the original string
 '        10. Function Col_Letter(lngCol As Long) As String: Return a column letter of the given column number
 '        11. Public Function FindNumberOfCompanies() As Integer: Returns the number of companies in the Screening_Worksheet
@@ -79,22 +80,47 @@ Public countryCodeDict As New Scripting.Dictionary
 ' Coding Date: 2024/5/14
 '
 Sub setupCountryCodeDictionary()
-    countryCodeDict.Add Key:="TW", Item:="•x∆W"
-    countryCodeDict.Add Key:="CN", Item:="§§∞Í"
-    countryCodeDict.Add Key:="IN", Item:="¶L´◊"
-    countryCodeDict.Add Key:="TH", Item:="Æı∞Í"
-    countryCodeDict.Add Key:="HK", Item:="≠ª¥‰"
-    countryCodeDict.Add Key:="JP", Item:="§È•ª"
-    countryCodeDict.Add Key:="ID", Item:="¶L•ß"
-    countryCodeDict.Add Key:="AU", Item:="øD§jßQ®»"
-    countryCodeDict.Add Key:="KR", Item:="¡˙∞Í"
-    countryCodeDict.Add Key:="VN", Item:="∂V´n"
-    countryCodeDict.Add Key:="MY", Item:="∞®®”¶Ë®»"
-    countryCodeDict.Add Key:="SG", Item:="∑s•[©Y"
-    countryCodeDict.Add Key:="NZ", Item:="Ø√¶Ëƒı"
+    countryCodeDict.Add key:="TW", Item:="Âè∞ÁÅ£"
+    countryCodeDict.Add key:="CN", Item:="‰∏≠Âúã"
+    countryCodeDict.Add key:="IN", Item:="Âç∞Â∫¶"
+    countryCodeDict.Add key:="TH", Item:="Ê≥∞Âúã"
+    countryCodeDict.Add key:="HK", Item:="È¶ôÊ∏Ø"
+    countryCodeDict.Add key:="JP", Item:="Êó•Êú¨"
+    countryCodeDict.Add key:="ID", Item:="Âç∞Â∞º"
+    countryCodeDict.Add key:="AU", Item:="Êæ≥Â§ßÂà©‰∫û"
+    countryCodeDict.Add key:="KR", Item:="ÈüìÂúã"
+    countryCodeDict.Add key:="VN", Item:="Ë∂äÂçó"
+    countryCodeDict.Add key:="MY", Item:="È¶¨‰æÜË•ø‰∫û"
+    countryCodeDict.Add key:="SG", Item:="Êñ∞Âä†Âù°"
+    countryCodeDict.Add key:="NZ", Item:="Á¥êË•øËò≠"
     ' Debug.Print "Country code list of size " & countryCodeDict.Count & " is created!"
 End Sub
 
+'
+' Description: Translate rejection reasons to Chinese
+' Coding Date: 2026/12/30
+'
+Function GetRejectionReasonChinese( _
+    ByVal reason As String) As String
+    Select Case reason
+        Case Osiris_Review_Constant.RR_SIG_DIFF
+            GetRejectionReasonChinese = Osiris_Review_Constant.RR_SIG_DIFF_CH
+        Case Osiris_Review_Constant.RR_BIG_RD_EXPENSE
+            GetRejectionReasonChinese = Osiris_Review_Constant.RR_BIG_RD_EXPENSE_CH
+        Case Osiris_Review_Constant.RR_BIG_MARKETING_EXPENSE
+            GetRejectionReasonChinese = Osiris_Review_Constant.RR_BIG_MARKETING_EXPENSE_CH
+        Case Osiris_Review_Constant.RR_MISSING_DATA
+            GetRejectionReasonChinese = Osiris_Review_Constant.RR_MISSING_DATA_CH
+        Case Osiris_Review_Constant.RR_THREE_YEAR_LOSS
+            GetRejectionReasonChinese = Osiris_Review_Constant.RR_THREE_YEAR_LOSS_CH
+        Case Osiris_Review_Constant.RR_OTHERS
+            GetRejectionReasonChinese = Osiris_Review_Constant.RR_OTHERS_CH
+        Case Osiris_Review_Constant.RR_BLANK
+            GetRejectionReasonChinese = Osiris_Review_Constant.RR_BLANK
+        Case Else
+            GetRejectionReasonChinese = reason
+    End Select
+End Function
 
 '
 ' Description: Look up country name in Chinese for country ISO Code using Scripting.Dictionary
@@ -253,7 +279,7 @@ Function ScreenStatistics(ByVal screenWorksheet As Worksheet) As Screening_Stati
         ElseIf AscW(selectedRange.Value) = Osiris_Review_Constant.UNICODE_UNKNOWN Then
             ss.unscreenedCount = ss.unscreenedCount + 1
         Else
-            Debug.Print "Something wrong on the row: " & selectedRange.Row & " of the worksheet: " & screenWorksheet.Name
+            Debug.Print "Something wrong on the row: " & selectedRange.row & " of the worksheet: " & screenWorksheet.Name
             ss.unknown = ss.unknown + 1
         End If
     Next r
@@ -276,9 +302,9 @@ Function FindMaximumRow(ByVal targetRange As Range) As Long
     
     ' Boundary check
     If targetRange.Offset(1, 0).Value = "" Then
-        lRow = targetRange.Row
+        lRow = targetRange.row
     Else
-        lRow = targetRange.End(xlDown).Row
+        lRow = targetRange.End(xlDown).row
     End If
     FindMaximumRow = lRow
 End Function
@@ -292,7 +318,7 @@ Function getBottomRightCell(ByVal targetWs As Worksheet, ByVal rt As Range) As R
     Dim lRow, lCol  As Long
     Dim targetRange As Range
     
-    lRow = rt.End(xlDown).Row
+    lRow = rt.End(xlDown).row
     lCol = rt.End(xlToRight).Column
     Set getBottomRightCell = targetWs.Cells(lRow, lCol)
 End Function
@@ -364,7 +390,7 @@ Function Col_Letter(lngCol As Long) As String
 End Function
 
 '
-' Description: Scans the company column of the worksheet Osiris_Review_Constant.MASTER_SHEET, i.e. "¶C™Ì (2)" or "Screening_Worksheet"
+' Description: Scans the company column of the worksheet Osiris_Review_Constant.MASTER_SHEET, i.e. "ÂàóË°® (2)" or "Screening_Worksheet"
 '              to determine the number of companies
 ' ToDo's: Can be stored as a global instance variable when migrating this project to a class-based implementation
 '
